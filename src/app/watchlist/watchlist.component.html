@@ -1,0 +1,31 @@
+<main class="watchlist">
+  <header>
+    <h1>My Watch List</h1>
+    <p>Keep track of movies you want to watch next.</p>
+  </header>
+
+  @if (movies().length === 0) {
+    <section class="empty">
+      <p>Your watch list is empty.</p>
+      <a routerLink="/">Discover popular movies</a>
+    </section>
+  } @else {
+    <div class="card-grid">
+      @for (movie of movies(); track trackByMovieId) {
+        <article class="movie-card">
+          <a [routerLink]="['/movie', movie.id]" class="poster" [style.background-image]="'url(' + posterUrl(movie) + ')'">
+            <div class="overlay">
+              <h2>{{ movie.title }}</h2>
+              @if (movie.releaseDate) {
+                <p>{{ movie.releaseDate | date: 'y' }}</p>
+              }
+            </div>
+          </a>
+          <button type="button" (click)="remove(movie)">Remove</button>
+        </article>
+      }
+    </div>
+  }
+</main>
+
+<router-outlet/>

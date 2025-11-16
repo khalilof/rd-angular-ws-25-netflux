@@ -1,0 +1,70 @@
+<section class="detail">
+  @if (loading()) {
+    <p class="status">Loading movie…</p>
+  } @else if (error()) {
+    <p class="status error">{{ error() }}</p>
+  } @else if (movie(); as movie) {
+    <div class="backdrop" [style.background-image]="'url(' + backdropUrl(movie) + ')'"></div>
+    <div class="content">
+      <div class="poster">
+        <img [src]="posterUrl(movie)" [alt]="movie.title + ' poster'" />
+      </div>
+
+      <div class="info">
+        <a routerLink="/" class="back">&larr; Back to discover</a>
+        <h1>{{ movie.title }}</h1>
+        @if (movie.tagline) {
+          <p class="tagline">{{ movie.tagline }}</p>
+        }
+
+        <ul class="meta">
+          @if (movie.releaseDate; as release) {
+            <li>{{ release | date: 'longDate' }}</li>
+          }
+          @if (movie.voteAverage; as rating) {
+            <li>Rating: {{ rating | number: '1.0-1' }}/10</li>
+          }
+          @if (movie.runtime; as runtime) {
+            <li>{{ runtime }} min</li>
+          }
+        </ul>
+
+        @if (movie.genres.length) {
+          <div class="genres">
+            @for (genre of movie.genres; track genre.id) {
+              <span>{{ genre.name }}</span>
+            }
+          </div>
+        }
+
+        <p class="overview">{{ movie.overview }}</p>
+
+        <div class="crew">
+          @if (movie.director) {
+            <p><strong>Director:</strong> {{ movie.director }}</p>
+          }
+        </div>
+
+        @if (movie.cast.length) {
+          <div class="cast">
+            <h2>Top cast</h2>
+            <ul>
+              @for (actor of movie.cast; track actor.id) {
+                <li>
+                  <span class="actor">{{ actor.name }}</span>
+                  @if (actor.character) {
+                    <span class="character">as {{ actor.character }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        <button type="button" class="watchlist" (click)="toggleWatchlist()">
+          {{ inWatchlist() ? 'Remove from My Watch List' : 'Add to My Watch List' }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,62 @@
+<main class="home">
+  <section class="hero">
+    <h1>Find your next binge</h1>
+    <form class="search" (ngSubmit)="onSubmit()">
+      <input
+        type="search"
+        placeholder="Search for movies..."
+        [formControl]="searchControl"
+        aria-label="Search for movies"
+      />
+      <button type="submit">Search</button>
+    </form>
+    <p class="hint">Search TMDB or browse popular picks below.</p>
+  </section>
+
+  <section class="results" aria-live="polite">
+    @if (loading()) {
+      <p class="status">Loading movies…</p>
+    }
+
+    @if (!loading() && error()) {
+      <p class="status error">{{ error() }}</p>
+    }
+
+    @if (!error()) {
+      @defer (when !loading()) {
+        <div class="card-grid">
+          @for (movie of movies(); track trackByMovieId) {
+            <a class="movie-card" [routerLink]="['/movie', movie.id]">
+              <div class="poster" [style.background-image]="'url(' + posterUrl(movie) + ')'">
+                <div class="overlay">
+                  <h2>{{ movie.title }}</h2>
+                  @if (movie.releaseDate || movie.voteAverage) {
+                    <p class="meta">
+                      @if (movie.releaseDate; as release) {
+                        <span>{{ release | date: 'y' }}</span>
+                      }
+                      @if (movie.releaseDate && movie.voteAverage) {
+                        <span>•</span>
+                      }
+                      @if (movie.voteAverage; as rating) {
+                        <span>{{ rating | number: '1.0-1' }}/10</span>
+                      }
+                    </p>
+                  }
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      } @placeholder {
+        <div class="card-grid placeholder-grid">
+          @for (index of placeholderCards; track index) {
+            <article class="placeholder-card">
+              <img src="placeholder.svg" alt="Loading poster placeholder" />
+            </article>
+          }
+        </div>
+      }
+    }
+  </section>
+</main>
